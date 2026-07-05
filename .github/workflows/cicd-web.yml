@@ -1,4 +1,4 @@
-name: "BakedManila Web CI"
+name: "BakedManila Web CICD"
 
 on:
   push:
