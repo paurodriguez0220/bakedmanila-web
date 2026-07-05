@@ -57,6 +57,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/admin/orders" replace /> },
       { path: 'orders', element: withSuspense(<AdminOrdersPage />) },
       { path: 'products', element: withSuspense(<AdminProductsPage />) },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

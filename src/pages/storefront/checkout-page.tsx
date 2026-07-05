@@ -8,6 +8,7 @@ import { placeOrder } from '../../api/orders';
 import type { PlaceOrderRequest } from '../../api/types';
 import { Button } from '../../components/button/button';
 import { checkoutSchema, todayIsoDate, type CheckoutForm } from '../../lib/checkout-schema';
+import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from '../../lib/form-classes';
 import { formatPeso } from '../../lib/money';
 import { selectSubtotalCentavos, useCartStore } from '../../stores/cart';
 
@@ -15,10 +16,6 @@ const RATE_LIMIT_MESSAGE = 'Please wait a few minutes — too many orders from t
 const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 const DELIVERY_HELPER = "We'll arrange the courier with you after ordering";
 const NOTES_PLACEHOLDER = 'Rush details, delivery area, or anything else we should know';
-
-const FIELD_CLASS = 'min-h-11 rounded-xl border border-taupe/40 bg-surface px-3 text-ink';
-const LABEL_CLASS = 'text-sm font-medium text-ink';
-const ERROR_CLASS = 'text-sm text-red-700';
 
 export function CheckoutPage(): ReactElement {
   const navigate = useNavigate();

@@ -98,3 +98,18 @@ it('redirects an already-authenticated visitor straight to /admin/orders', () =>
 
   expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/orders');
 });
+
+it('shows the session-expired message when redirected here with that reason', () => {
+  render(
+    <MemoryRouter
+      initialEntries={[{ pathname: '/admin/login', state: { reason: 'expired' } }]}
+    >
+      <Routes>
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/orders" element={<LocationProbe />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Session expired — please sign in again.');
+});

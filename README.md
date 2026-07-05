@@ -83,9 +83,15 @@ catalog management for whoever runs the bakery, alongside the public storefront.
   and toggle payment status (Unpaid/Paid).
 - **Products** (`/admin/products`): create, edit, and soft-delete menu items; toggle
   availability; upload and delete product photos.
-- Session is a bearer JWT held in memory via a Zustand store — refreshing the page requires
-  signing in again (no persisted admin session), which is intentional for a shared
-  back-of-house device.
+- Session is a bearer JWT in a Zustand store that's persisted to `localStorage`
+  (`bakedmanila-admin-auth`), so a refresh survives for the token's ~8-hour life instead of
+  forcing a re-login every time the page reloads. This is an accepted tradeoff for a
+  single-baker device rather than a shared kiosk: there's no `dangerouslySetInnerHTML`
+  anywhere in this codebase, so React escapes everything it renders and the persisted token
+  isn't exposed to garden-variety XSS via app-rendered content. The store still expires the
+  session client-side once `expiresAtUtc` passes and purges the stale token on the next
+  admin-route visit. If the device is ever shared, log out explicitly (`Logout` in the admin
+  header) rather than relying on the tab closing.
 
 **Lazy-loaded:** the admin layout, login page, orders page, and products page are all
 dynamic `import()`s in `src/router.tsx`, so none of that code — or its dependencies — ships

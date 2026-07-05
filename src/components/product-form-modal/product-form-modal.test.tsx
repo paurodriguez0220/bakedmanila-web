@@ -161,11 +161,43 @@ it('calls onClose when Escape is pressed', async () => {
   expect(onClose).toHaveBeenCalledOnce();
 });
 
+it('ignores Escape while a submission is in flight', async () => {
+  const user = userEvent.setup();
+  const onClose = vi.fn();
+  const onSave = vi.fn().mockReturnValue(new Promise(() => {}));
+  render(<ProductFormModal onSave={onSave} onClose={onClose} />);
+
+  await user.type(screen.getByLabelText(/name/i), 'Choco Chip Cookies');
+  await user.tab();
+  await user.type(screen.getByLabelText(/price/i), '150.50');
+  await user.click(screen.getByRole('button', { name: /add product/i }));
+
+  await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+
+  await user.keyboard('{Escape}');
+
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it('focuses the dialog heading on mount', () => {
+  render(<ProductFormModal onSave={vi.fn()} onClose={vi.fn()} />);
+
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Add product' }));
+});
+
 it('shows a save-first message instead of the photo manager in add mode', () => {
   render(<ProductFormModal onSave={vi.fn()} onClose={vi.fn()} />);
 
   expect(screen.getByText(/save the product first to add photos/i)).toBeInTheDocument();
   expect(screen.queryByLabelText(/add photo/i)).not.toBeInTheDocument();
+});
+
+it('shows a fallback message in edit mode when image handlers are not provided', () => {
+  render(<ProductFormModal onSave={vi.fn()} onClose={vi.fn()} initialValues={editValues} />);
+
+  expect(
+    screen.getByText(/photo management isn.t available here/i),
+  ).toBeInTheDocument();
 });
 
 it('embeds the photo manager in edit mode when image handlers are provided', () => {

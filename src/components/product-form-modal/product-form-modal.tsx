@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import type { AdminProductImage, SaveProductRequest } from '../../api/admin-types';
 import { ApiError } from '../../api/client';
+import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from '../../lib/form-classes';
 import { productSchema, slugify } from '../../lib/product-schema';
 import { Button } from '../button/button';
 import { ProductImageManager } from '../product-image-manager/product-image-manager';
@@ -24,6 +25,7 @@ export interface ProductFormModalProps {
 }
 
 const ADD_MODE_PHOTOS_MESSAGE = 'Save the product first to add photos.';
+const PHOTOS_UNAVAILABLE_MESSAGE = "Photo management isn't available here.";
 
 const productFormSchema = productSchema.omit({ priceCentavos: true }).extend({
   price: z.number().min(0.01, 'Enter a price greater than 0').max(1_000_000),
@@ -33,10 +35,6 @@ type ProductForm = z.infer<typeof productFormSchema>;
 
 const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 const DUPLICATE_SLUG_MESSAGE = 'This slug is already in use.';
-
-const FIELD_CLASS = 'min-h-11 rounded-xl border border-taupe/40 bg-surface px-3 text-ink';
-const LABEL_CLASS = 'text-sm font-medium text-ink';
-const ERROR_CLASS = 'text-sm text-red-700';
 
 function toFormValues(initialValues?: ProductFormInitialValues): ProductForm {
   if (!initialValues) {
@@ -70,6 +68,7 @@ export function ProductFormModal({
 }: ProductFormModalProps): ReactElement {
   const isEditMode = !!initialValues;
   const titleId = useId();
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const slugTouchedRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -140,14 +139,18 @@ export function ProductFormModal({
   }
 
   useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         onClose();
       }
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, isSubmitting]);
 
   return (
     <div
@@ -161,7 +164,7 @@ export function ProductFormModal({
         className="flex w-full max-w-md flex-col gap-4 rounded-2xl bg-cream p-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id={titleId} className="font-display text-2xl text-ink">
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} className="font-display text-2xl text-ink outline-none">
           {isEditMode ? 'Edit product' : 'Add product'}
         </h2>
 
@@ -330,7 +333,9 @@ export function ProductFormModal({
               onUpload={onUploadImage}
               onDelete={onDeleteImage}
             />
-          ) : null
+          ) : (
+            <p className="text-sm text-taupe">{PHOTOS_UNAVAILABLE_MESSAGE}</p>
+          )
         ) : (
           <p className="text-sm text-taupe">{ADD_MODE_PHOTOS_MESSAGE}</p>
         )}

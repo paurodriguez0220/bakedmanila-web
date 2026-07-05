@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { useEffect, useRef } from 'react';
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router';
 import { selectIsAuthenticated, useAdminAuthStore } from '../../stores/admin-auth';
 
@@ -10,12 +11,32 @@ function navLinkClassName({ isActive }: { isActive: boolean }): string {
 }
 
 export function AdminLayout(): ReactElement {
+  const token = useAdminAuthStore((state) => state.token);
+  const expiresAtUtc = useAdminAuthStore((state) => state.expiresAtUtc);
   const isAuthenticated = useAdminAuthStore(selectIsAuthenticated);
   const logout = useAdminAuthStore((state) => state.logout);
   const navigate = useNavigate();
 
+  // A token can still be sitting in the store but past expiresAtUtc — that's distinct
+  // from never having signed in at all, and the login page should say so. The redirect
+  // below purges the stale token via logout(), which clears `token`/`expiresAtUtc` and
+  // would otherwise flip this flag back to false on the very next render — so latch the
+  // decision (and the `state` object identity, to avoid re-firing <Navigate>'s effect)
+  // in a ref instead of recomputing it from the now-cleared store.
+  const hasExpiredToken = !isAuthenticated && !!token && !!expiresAtUtc;
+  const expiredRedirectStateRef = useRef<{ reason: 'expired' } | undefined>(undefined);
+  if (hasExpiredToken && !expiredRedirectStateRef.current) {
+    expiredRedirectStateRef.current = { reason: 'expired' };
+  }
+
+  useEffect(() => {
+    if (hasExpiredToken) {
+      logout();
+    }
+  }, [hasExpiredToken, logout]);
+
   if (!isAuthenticated) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/admin/login" replace state={expiredRedirectStateRef.current} />;
   }
 
   function handleLogout(): void {

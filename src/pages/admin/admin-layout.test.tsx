@@ -55,3 +55,31 @@ it('logs out and navigates to /admin/login when Logout is clicked', async () => 
   expect(screen.getByTestId('location-probe')).toHaveTextContent('/admin/login');
   expect(useAdminAuthStore.getState().token).toBeUndefined();
 });
+
+it('redirects with an expired-session reason and purges the stale token', async () => {
+  const past = new Date(Date.now() - 60_000).toISOString();
+  act(() => useAdminAuthStore.getState().setSession('tok-123', past, 'admin@bakedmanila.ph'));
+
+  function LocationStateProbe() {
+    const location = useLocation();
+    const reason = (location.state as { reason?: string } | null)?.reason;
+    return <div data-testid="location-probe">{`${location.pathname}:${reason ?? ''}`}</div>;
+  }
+
+  render(
+    <MemoryRouter initialEntries={['/admin/orders']}>
+      <Routes>
+        <Route path="/admin/login" element={<LocationStateProbe />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="orders" element={<div>Orders content</div>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  expect(await screen.findByTestId('location-probe')).toHaveTextContent(
+    '/admin/login:expired',
+  );
+  expect(useAdminAuthStore.getState().token).toBeUndefined();
+  expect(useAdminAuthStore.getState().expiresAtUtc).toBeUndefined();
+});

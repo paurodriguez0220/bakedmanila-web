@@ -2,20 +2,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { login } from '../../api/auth';
 import { ApiError } from '../../api/client';
 import { Button } from '../../components/button/button';
+import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from '../../lib/form-classes';
 import { selectIsAuthenticated, useAdminAuthStore } from '../../stores/admin-auth';
 
 const WRONG_CREDENTIALS_MESSAGE = 'Wrong email or password.';
 const RATE_LIMIT_MESSAGE = 'Too many attempts — wait a few minutes.';
 const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
+const SESSION_EXPIRED_MESSAGE = 'Session expired — please sign in again.';
 
-const FIELD_CLASS = 'min-h-11 rounded-xl border border-taupe/40 bg-surface px-3 text-ink';
-const LABEL_CLASS = 'text-sm font-medium text-ink';
-const ERROR_CLASS = 'text-sm text-red-700';
+const INFO_CLASS = 'rounded-xl border border-taupe/40 bg-surface p-3 text-sm text-taupe';
 
 const adminLoginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -26,10 +26,13 @@ type AdminLoginForm = z.infer<typeof adminLoginSchema>;
 
 export function AdminLoginPage(): ReactElement {
   const navigate = useNavigate();
+  const location = useLocation();
   const isAuthenticated = useAdminAuthStore(selectIsAuthenticated);
   const setSession = useAdminAuthStore((state) => state.setSession);
   const [submitError, setSubmitError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const sessionExpired = (location.state as { reason?: string } | null)?.reason === 'expired';
 
   const {
     register,
@@ -51,7 +54,7 @@ export function AdminLoginPage(): ReactElement {
     try {
       const { token, expiresAtUtc } = await login(values.email, values.password);
       setSession(token, expiresAtUtc, values.email);
-      navigate('/admin/orders');
+      navigate('/admin/orders', { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) {
@@ -75,6 +78,12 @@ export function AdminLoginPage(): ReactElement {
         <h1 className="font-display text-2xl text-ink">BakedManila — Admin</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 flex flex-col gap-4">
+          {sessionExpired ? (
+            <p role="alert" className={INFO_CLASS}>
+              {SESSION_EXPIRED_MESSAGE}
+            </p>
+          ) : null}
+
           {submitError ? (
             <p role="alert" className={ERROR_CLASS}>
               {submitError}
