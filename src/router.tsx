@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { RouteError } from './components/route-error/route-error';
 import { Layout } from './pages/layout';
+import { NotFoundPage } from './pages/not-found-page';
 import { CartPage } from './pages/storefront/cart-page';
 import { CheckoutPage } from './pages/storefront/checkout-page';
 import { MenuPage } from './pages/storefront/menu-page';
@@ -20,7 +21,7 @@ export const router = createBrowserRouter([
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'order-placed', element: <OrderPlacedPage /> },
       { path: 'orders/lookup', element: <OrderLookupPage /> },
-      { path: '*', element: <RouteError /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

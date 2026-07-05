@@ -30,6 +30,20 @@ it('is disabled when isLoading is true', () => {
   expect(screen.getByRole('button')).toBeDisabled();
 });
 
+it('sets aria-busy and keeps the accessible name while loading', () => {
+  render(<Button isLoading>Add to cart</Button>);
+
+  const button = screen.getByRole('button', { name: 'Add to cart' });
+
+  expect(button).toHaveAttribute('aria-busy', 'true');
+});
+
+it('does not set aria-busy when not loading', () => {
+  render(<Button>Add to cart</Button>);
+
+  expect(screen.getByRole('button', { name: 'Add to cart' })).toHaveAttribute('aria-busy', 'false');
+});
+
 it('does not fire onClick when disabled', async () => {
   const onClick = vi.fn();
   render(

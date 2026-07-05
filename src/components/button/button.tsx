@@ -27,8 +27,19 @@ export function Button({
   const classes = [VARIANT_CLASSES[variant], className].filter(Boolean).join(' ');
 
   return (
-    <button type={type} onClick={onClick} disabled={isDisabled || isLoading} className={classes}>
-      {isLoading ? '…' : children}
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={isDisabled || isLoading}
+      aria-busy={isLoading}
+      className={classes}
+    >
+      {children}
+      {isLoading ? (
+        <span aria-hidden="true" className="ml-1">
+          …
+        </span>
+      ) : null}
     </button>
   );
 }

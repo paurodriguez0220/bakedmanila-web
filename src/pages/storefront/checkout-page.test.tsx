@@ -84,6 +84,21 @@ it('shows a validation message for an invalid phone number and does not submit',
   expect(mockPlaceOrder).not.toHaveBeenCalled();
 });
 
+it('marks the phone field invalid and links it to the visible error message', async () => {
+  act(() => useCartStore.getState().addItem(chip, 1));
+  renderCheckoutPage();
+
+  await fillRequiredFields('12345');
+  await userEvent.click(screen.getByRole('button', { name: /place order/i }));
+
+  const errorMessage = await screen.findByText(/PH mobile number/i);
+  const phoneInput = screen.getByLabelText(/^phone$/i);
+
+  expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+  expect(phoneInput).toHaveAttribute('aria-describedby', errorMessage.id);
+  expect(errorMessage.id).toBe('phone-error');
+});
+
 it('submits the seeded cart, clears it, and navigates to order-placed on success', async () => {
   act(() => useCartStore.getState().addItem(chip, 2));
   mockPlaceOrder.mockResolvedValue(order);

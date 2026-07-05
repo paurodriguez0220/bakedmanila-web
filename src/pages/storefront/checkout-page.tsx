@@ -115,24 +115,57 @@ export function CheckoutPage(): ReactElement {
           <label htmlFor="customerName" className={LABEL_CLASS}>
             Name
           </label>
-          <input id="customerName" type="text" className={FIELD_CLASS} {...register('customerName')} />
-          {errors.customerName ? <p className={ERROR_CLASS}>{errors.customerName.message}</p> : null}
+          <input
+            id="customerName"
+            type="text"
+            className={FIELD_CLASS}
+            aria-invalid={errors.customerName ? true : undefined}
+            aria-describedby={errors.customerName ? 'customerName-error' : undefined}
+            {...register('customerName')}
+          />
+          {errors.customerName ? (
+            <p id="customerName-error" className={ERROR_CLASS}>
+              {errors.customerName.message}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1">
           <label htmlFor="phone" className={LABEL_CLASS}>
             Phone
           </label>
-          <input id="phone" type="tel" className={FIELD_CLASS} {...register('phone')} />
-          {errors.phone ? <p className={ERROR_CLASS}>{errors.phone.message}</p> : null}
+          <input
+            id="phone"
+            type="tel"
+            className={FIELD_CLASS}
+            aria-invalid={errors.phone ? true : undefined}
+            aria-describedby={errors.phone ? 'phone-error' : undefined}
+            {...register('phone')}
+          />
+          {errors.phone ? (
+            <p id="phone-error" className={ERROR_CLASS}>
+              {errors.phone.message}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className={LABEL_CLASS}>
             Email (optional)
           </label>
-          <input id="email" type="email" className={FIELD_CLASS} {...register('email')} />
-          {errors.email ? <p className={ERROR_CLASS}>{errors.email.message}</p> : null}
+          <input
+            id="email"
+            type="email"
+            className={FIELD_CLASS}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            {...register('email')}
+          />
+          {errors.email ? (
+            <p id="email-error" className={ERROR_CLASS}>
+              {errors.email.message}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1">
@@ -151,9 +184,15 @@ export function CheckoutPage(): ReactElement {
             type="date"
             min={todayIsoDate()}
             className={FIELD_CLASS}
+            aria-invalid={errors.preferredDate ? true : undefined}
+            aria-describedby={errors.preferredDate ? 'preferredDate-error' : undefined}
             {...register('preferredDate')}
           />
-          {errors.preferredDate ? <p className={ERROR_CLASS}>{errors.preferredDate.message}</p> : null}
+          {errors.preferredDate ? (
+            <p id="preferredDate-error" className={ERROR_CLASS}>
+              {errors.preferredDate.message}
+            </p>
+          ) : null}
         </div>
 
         <fieldset className="flex flex-col gap-2">
