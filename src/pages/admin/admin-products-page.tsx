@@ -4,8 +4,10 @@ import { useState } from 'react';
 import {
   createProduct,
   deleteProduct,
+  deleteProductImage,
   getAdminProducts,
   updateProduct,
+  uploadProductImage,
 } from '../../api/admin';
 import type { AdminProductDto, SaveProductRequest } from '../../api/admin-types';
 import { ApiError } from '../../api/client';
@@ -84,6 +86,17 @@ export function AdminProductsPage(): ReactElement {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY }),
   });
 
+  const uploadImageMutation = useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) => uploadProductImage(id, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY }),
+  });
+
+  const deleteImageMutation = useMutation({
+    mutationFn: ({ productId, imageId }: { productId: number; imageId: number }) =>
+      deleteProductImage(productId, imageId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY }),
+  });
+
   const toggleMutation = useMutation({
     mutationFn: ({ id, request }: { id: number; request: SaveProductRequest }) =>
       updateProduct(id, request),
@@ -119,6 +132,22 @@ export function AdminProductsPage(): ReactElement {
   async function handleDelete(id: number): Promise<void> {
     await deleteMutation.mutateAsync(id);
   }
+
+  async function handleUploadImage(productId: number, file: File): Promise<void> {
+    await uploadImageMutation.mutateAsync({ id: productId, file });
+  }
+
+  async function handleDeleteImage(productId: number, imageId: number): Promise<void> {
+    await deleteImageMutation.mutateAsync({ productId, imageId });
+  }
+
+  // The modal keeps the product snapshot captured when "Edit" was clicked, but the
+  // image list must reflect the latest fetched data so uploads/deletes show up live
+  // without closing and reopening the modal.
+  const editingProductImages = editingProduct
+    ? (products?.find((product) => product.id === editingProduct.id)?.images ??
+      editingProduct.images)
+    : [];
 
   return (
     <main className="px-6 py-12">
@@ -194,6 +223,9 @@ export function AdminProductsPage(): ReactElement {
       {editingProduct ? (
         <ProductFormModal
           initialValues={toInitialValues(editingProduct)}
+          images={editingProductImages}
+          onUploadImage={(file) => handleUploadImage(editingProduct.id, file)}
+          onDeleteImage={(imageId) => handleDeleteImage(editingProduct.id, imageId)}
           onSave={(values) => handleEditSave(editingProduct.id, values)}
           onDelete={handleDelete}
           onClose={() => setEditingProduct(null)}

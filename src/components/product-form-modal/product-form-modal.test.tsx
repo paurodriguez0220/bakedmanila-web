@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { it, vi } from 'vitest';
+import type { AdminProductImage } from '../../api/admin-types';
 import { ApiError } from '../../api/client';
 import {
   ProductFormModal,
@@ -158,4 +159,52 @@ it('calls onClose when Escape is pressed', async () => {
   await user.keyboard('{Escape}');
 
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+it('shows a save-first message instead of the photo manager in add mode', () => {
+  render(<ProductFormModal onSave={vi.fn()} onClose={vi.fn()} />);
+
+  expect(screen.getByText(/save the product first to add photos/i)).toBeInTheDocument();
+  expect(screen.queryByLabelText(/add photo/i)).not.toBeInTheDocument();
+});
+
+it('embeds the photo manager in edit mode when image handlers are provided', () => {
+  const images: AdminProductImage[] = [{ id: 5, url: '/images/ube.jpg', sortOrder: 0 }];
+  render(
+    <ProductFormModal
+      onSave={vi.fn()}
+      onClose={vi.fn()}
+      initialValues={editValues}
+      images={images}
+      onUploadImage={vi.fn()}
+      onDeleteImage={vi.fn()}
+    />,
+  );
+
+  expect(screen.queryByText(/save the product first/i)).not.toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /product photo/i })).toHaveAttribute(
+    'src',
+    '/images/ube.jpg',
+  );
+  expect(screen.getByLabelText(/add photo/i)).toBeInTheDocument();
+});
+
+it('calls the wired onUploadImage from the embedded photo manager', async () => {
+  const user = userEvent.setup();
+  const onUploadImage = vi.fn().mockResolvedValue(undefined);
+  render(
+    <ProductFormModal
+      onSave={vi.fn()}
+      onClose={vi.fn()}
+      initialValues={editValues}
+      images={[]}
+      onUploadImage={onUploadImage}
+      onDeleteImage={vi.fn()}
+    />,
+  );
+
+  const file = new File(['x'], 'photo.png', { type: 'image/png' });
+  await user.upload(screen.getByLabelText(/add photo/i), file);
+
+  await waitFor(() => expect(onUploadImage).toHaveBeenCalledWith(file));
 });

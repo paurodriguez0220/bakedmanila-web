@@ -3,10 +3,11 @@ import type { ReactElement } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import type { SaveProductRequest } from '../../api/admin-types';
+import type { AdminProductImage, SaveProductRequest } from '../../api/admin-types';
 import { ApiError } from '../../api/client';
 import { productSchema, slugify } from '../../lib/product-schema';
 import { Button } from '../button/button';
+import { ProductImageManager } from '../product-image-manager/product-image-manager';
 
 export interface ProductFormInitialValues extends SaveProductRequest {
   id: number;
@@ -17,7 +18,12 @@ export interface ProductFormModalProps {
   onClose: () => void;
   initialValues?: ProductFormInitialValues;
   onDelete?: (id: number) => Promise<void>;
+  images?: AdminProductImage[];
+  onUploadImage?: (file: File) => Promise<void>;
+  onDeleteImage?: (imageId: number) => Promise<void>;
 }
+
+const ADD_MODE_PHOTOS_MESSAGE = 'Save the product first to add photos.';
 
 const productFormSchema = productSchema.omit({ priceCentavos: true }).extend({
   price: z.number().min(0.01, 'Enter a price greater than 0').max(1_000_000),
@@ -58,6 +64,9 @@ export function ProductFormModal({
   onClose,
   initialValues,
   onDelete,
+  images,
+  onUploadImage,
+  onDeleteImage,
 }: ProductFormModalProps): ReactElement {
   const isEditMode = !!initialValues;
   const titleId = useId();
@@ -312,6 +321,19 @@ export function ProductFormModal({
             </Button>
           </div>
         </form>
+
+        {initialValues ? (
+          onUploadImage && onDeleteImage ? (
+            <ProductImageManager
+              productId={initialValues.id}
+              images={images ?? []}
+              onUpload={onUploadImage}
+              onDelete={onDeleteImage}
+            />
+          ) : null
+        ) : (
+          <p className="text-sm text-taupe">{ADD_MODE_PHOTOS_MESSAGE}</p>
+        )}
       </div>
     </div>
   );

@@ -6,8 +6,10 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import {
   createProduct,
   deleteProduct,
+  deleteProductImage,
   getAdminProducts,
   updateProduct,
+  uploadProductImage,
 } from '../../api/admin';
 import type { AdminProductDto } from '../../api/admin-types';
 import { AdminProductsPage } from './admin-products-page';
@@ -18,6 +20,8 @@ const mockGetAdminProducts = vi.mocked(getAdminProducts);
 const mockCreateProduct = vi.mocked(createProduct);
 const mockUpdateProduct = vi.mocked(updateProduct);
 const mockDeleteProduct = vi.mocked(deleteProduct);
+const mockUploadProductImage = vi.mocked(uploadProductImage);
+const mockDeleteProductImage = vi.mocked(deleteProductImage);
 
 const ubeCrinkles: AdminProductDto = {
   id: 1,
@@ -173,4 +177,61 @@ it('invalidates and refetches products after deleting one from the edit modal', 
 
   await waitFor(() => expect(mockDeleteProduct).toHaveBeenCalledWith(1));
   await waitFor(() => expect(mockGetAdminProducts).toHaveBeenCalledTimes(2));
+});
+
+it('uploads a product image from the edit modal and invalidates the products query', async () => {
+  mockGetAdminProducts.mockResolvedValueOnce([ubeCrinkles]);
+  mockUploadProductImage.mockResolvedValue({ id: 9, url: '/images/new.jpg', sortOrder: 1 });
+  mockGetAdminProducts.mockResolvedValueOnce([
+    { ...ubeCrinkles, images: [...ubeCrinkles.images, { id: 9, url: '/images/new.jpg', sortOrder: 1 }] },
+  ]);
+
+  renderProductsPage();
+
+  await screen.findByText('Ube Crinkles');
+  await userEvent.click(screen.getByRole('button', { name: /edit ube crinkles/i }));
+
+  const file = new File(['x'], 'photo.png', { type: 'image/png' });
+  await userEvent.upload(screen.getByLabelText(/add photo/i), file);
+
+  await waitFor(() => expect(mockUploadProductImage).toHaveBeenCalledWith(1, file));
+  await waitFor(() => expect(mockGetAdminProducts).toHaveBeenCalledTimes(2));
+});
+
+it('deletes a product image from the edit modal and invalidates the products query', async () => {
+  mockGetAdminProducts.mockResolvedValueOnce([ubeCrinkles]);
+  mockDeleteProductImage.mockResolvedValue(undefined);
+  mockGetAdminProducts.mockResolvedValueOnce([{ ...ubeCrinkles, images: [] }]);
+
+  renderProductsPage();
+
+  await screen.findByText('Ube Crinkles');
+  await userEvent.click(screen.getByRole('button', { name: /edit ube crinkles/i }));
+  await userEvent.click(screen.getByRole('button', { name: /delete photo/i }));
+  await userEvent.click(screen.getByRole('button', { name: /^yes$/i }));
+
+  await waitFor(() => expect(mockDeleteProductImage).toHaveBeenCalledWith(1, 1));
+  await waitFor(() => expect(mockGetAdminProducts).toHaveBeenCalledTimes(2));
+});
+
+it('refreshes the open edit modal photo grid from fresh query data after an upload, not a stale snapshot', async () => {
+  mockGetAdminProducts.mockResolvedValueOnce([ubeCrinkles]);
+  mockUploadProductImage.mockResolvedValue({ id: 9, url: '/images/new.jpg', sortOrder: 1 });
+  mockGetAdminProducts.mockResolvedValueOnce([
+    { ...ubeCrinkles, images: [...ubeCrinkles.images, { id: 9, url: '/images/new.jpg', sortOrder: 1 }] },
+  ]);
+
+  renderProductsPage();
+
+  await screen.findByText('Ube Crinkles');
+  await userEvent.click(screen.getByRole('button', { name: /edit ube crinkles/i }));
+
+  expect(screen.getAllByRole('img', { name: /product photo/i })).toHaveLength(1);
+
+  const file = new File(['x'], 'photo.png', { type: 'image/png' });
+  await userEvent.upload(screen.getByLabelText(/add photo/i), file);
+
+  await waitFor(() =>
+    expect(screen.getAllByRole('img', { name: /product photo/i })).toHaveLength(2),
+  );
 });
