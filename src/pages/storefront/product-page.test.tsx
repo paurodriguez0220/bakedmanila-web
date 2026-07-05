@@ -90,7 +90,7 @@ it('renders a disabled sold-out button when the product is unavailable', async (
 
   renderProductPage();
 
-  const soldOutButton = await screen.findByRole('button', { name: /sold out this week/i });
+  const soldOutButton = await screen.findByRole('button', { name: /^sold out$/i });
   expect(soldOutButton).toBeDisabled();
   expect(screen.queryByRole('group', { name: /quantity/i })).not.toBeInTheDocument();
 });

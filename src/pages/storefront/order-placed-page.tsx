@@ -1,12 +1,19 @@
 import type { ReactElement } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
-import type { OrderDto } from '../../api/types';
+import type { OrderDto, PaymentMethod } from '../../api/types';
 import { formatPeso } from '../../lib/money';
 
 interface OrderPlacedState {
   order: OrderDto;
   phone?: string;
+  paymentMethod?: PaymentMethod;
 }
+
+const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  ManualGcash: 'GCash',
+  ManualBankTransfer: 'bank transfer',
+  Cod: 'cash',
+};
 
 export function OrderPlacedPage(): ReactElement {
   const location = useLocation();
@@ -16,7 +23,8 @@ export function OrderPlacedPage(): ReactElement {
     return <Navigate to="/" replace />;
   }
 
-  const { order, phone } = state;
+  const { order, phone, paymentMethod } = state;
+  const paymentMethodLabel = paymentMethod ? PAYMENT_METHOD_LABELS[paymentMethod] : undefined;
 
   return (
     <main className="flex flex-col items-center gap-6 px-6 py-12 text-center">
@@ -45,7 +53,9 @@ export function OrderPlacedPage(): ReactElement {
       </div>
 
       {phone ? (
-        <p className="text-taupe">{`We'll message you on ${phone} to confirm payment (GCash) and timing.`}</p>
+        <p className="text-taupe">{`We'll message you on ${phone} to confirm payment${
+          paymentMethodLabel ? ` (${paymentMethodLabel})` : ''
+        } and timing.`}</p>
       ) : null}
 
       <Link to="/orders/lookup" className="font-medium text-gold underline">

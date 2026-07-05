@@ -80,7 +80,9 @@ export function CheckoutPage(): ReactElement {
       const order = await placeOrder(request);
       hasPlacedOrderRef.current = true;
       clear();
-      navigate('/order-placed', { state: { order, phone: values.phone } });
+      navigate('/order-placed', {
+        state: { order, phone: values.phone, paymentMethod: values.paymentMethod },
+      });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 429) {

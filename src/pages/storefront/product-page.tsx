@@ -76,7 +76,7 @@ export function ProductPage(): ReactElement {
         ) : (
           <>
             <AvailabilityBadge isAvailable={false} />
-            <Button isDisabled>Sold out this week</Button>
+            <Button isDisabled>Sold out</Button>
           </>
         )}
       </div>

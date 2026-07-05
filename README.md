@@ -60,8 +60,9 @@ app installable for repeat customers who want a home-screen icon, but installati
 optional rather than required.
 
 The service worker only activates in production builds (`npm run build` / `npm run
-preview`) — `devOptions` is left off, so `npm run dev` never registers a service worker
-and there's nothing to fight with during local development.
+preview`) — `devOptions` is explicitly disabled (`devOptions: { enabled: false }`), so
+`npm run dev` never registers a service worker and there's nothing to fight with during
+local development.
 
 ## Money
 

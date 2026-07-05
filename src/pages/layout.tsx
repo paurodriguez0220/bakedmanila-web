@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 import { SiteFooter } from '../components/site-footer/site-footer';
 import { SiteHeader } from '../components/site-header/site-header';
 
@@ -11,6 +11,7 @@ export function Layout(): ReactElement {
         <Outlet />
       </div>
       <SiteFooter />
+      <ScrollRestoration />
     </div>
   );
 }
