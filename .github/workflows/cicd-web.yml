@@ -12,6 +12,9 @@ jobs:
   build-test:
     name: "Build and test"
     runs-on: ubuntu-latest
+    env:
+      # Empty string = same-origin API (production mode); tests read env at module load.
+      VITE_API_BASE_URL: ''
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,5 +32,3 @@ jobs:
 
       - name: Build storefront
         run: npm run build
-        env:
-          VITE_API_BASE_URL: ''
