@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+
+@theme {
+  --color-cream: #faf5ec;
+  --color-surface: #fffdf8;
+  --color-ink: #141210;
+  --color-gold: #b08d42;
+  --color-gold-bright: #d9b65c;
+  --color-taupe: #7a6a55;
+  --font-display: 'Fraunces Variable', serif;
+  --font-sans: 'Inter', sans-serif;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
