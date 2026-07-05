@@ -29,6 +29,11 @@ function errorMessage(error: unknown): string {
 export function AdminOrdersPage(): ReactElement {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'All'>('All');
   const [bannerError, setBannerError] = useState<string | undefined>();
+  // A shared useMutation's isPending/variables only reflect its MOST RECENT
+  // .mutate() call, so a second mutation on another order would wrongly
+  // re-enable the first card while its request is still in flight. Track every
+  // in-flight order id explicitly instead.
+  const [mutatingIds, setMutatingIds] = useState<ReadonlySet<number>>(new Set());
   const queryClient = useQueryClient();
 
   const filters = statusFilter === 'All' ? {} : { status: statusFilter };
@@ -40,15 +45,28 @@ export function AdminOrdersPage(): ReactElement {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['admin', 'orders', { status: statusFilter === 'All' ? undefined : statusFilter }],
+    queryKey: ['admin', 'orders', filters],
     queryFn: () => getAdminOrders(filters),
   });
+
+  function markMutating(id: number): void {
+    setMutatingIds((previous) => new Set(previous).add(id));
+  }
+
+  function unmarkMutating(id: number): void {
+    setMutatingIds((previous) => {
+      const next = new Set(previous);
+      next.delete(id);
+      return next;
+    });
+  }
 
   const advanceMutation = useMutation({
     mutationFn: ({ id, status }: { id: number; status: OrderStatus }) =>
       updateOrderStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] }),
     onError: (mutationError) => setBannerError(errorMessage(mutationError)),
+    onSettled: (_data, _error, { id }) => unmarkMutating(id),
   });
 
   const paymentMutation = useMutation({
@@ -56,6 +74,7 @@ export function AdminOrdersPage(): ReactElement {
       updateOrderPayment(id, next),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] }),
     onError: (mutationError) => setBannerError(errorMessage(mutationError)),
+    onSettled: (_data, _error, { id }) => unmarkMutating(id),
   });
 
   function handleFilterChange(status: OrderStatus | 'All'): void {
@@ -65,11 +84,13 @@ export function AdminOrdersPage(): ReactElement {
 
   function handleAdvance(id: number, status: OrderStatus): void {
     setBannerError(undefined);
+    markMutating(id);
     advanceMutation.mutate({ id, status });
   }
 
   function handleTogglePayment(id: number, next: PaymentStatus): void {
     setBannerError(undefined);
+    markMutating(id);
     paymentMutation.mutate({ id, next });
   }
 
@@ -114,20 +135,15 @@ export function AdminOrdersPage(): ReactElement {
         ) : null}
         {!isPending && !isError && orders.length > 0 ? (
           <div className="flex flex-col gap-4">
-            {orders.map((order) => {
-              const isMutating =
-                (advanceMutation.isPending && advanceMutation.variables?.id === order.id) ||
-                (paymentMutation.isPending && paymentMutation.variables?.id === order.id);
-              return (
-                <AdminOrderCard
-                  key={order.id}
-                  order={order}
-                  onAdvance={handleAdvance}
-                  onTogglePayment={handleTogglePayment}
-                  isMutating={isMutating}
-                />
-              );
-            })}
+            {orders.map((order) => (
+              <AdminOrderCard
+                key={order.id}
+                order={order}
+                onAdvance={handleAdvance}
+                onTogglePayment={handleTogglePayment}
+                isMutating={mutatingIds.has(order.id)}
+              />
+            ))}
           </div>
         ) : null}
       </div>

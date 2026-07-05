@@ -12,8 +12,9 @@ export interface AdminOrderCardProps {
   isMutating?: boolean;
 }
 
-const ACTION_LABEL: Record<OrderStatus, string> = {
-  Pending: 'Mark pending',
+// Pending never appears as a next status (nothing transitions back to it),
+// so it has no action label.
+const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
   Confirmed: 'Confirm',
   Ready: 'Mark ready',
   Completed: 'Complete',
@@ -94,7 +95,7 @@ export function AdminOrderCard({
               isDisabled={isMutating}
               onClick={() => onAdvance(order.id, status)}
             >
-              {ACTION_LABEL[status]}
+              {ACTION_LABEL[status] ?? status}
             </Button>
           ))}
         </div>

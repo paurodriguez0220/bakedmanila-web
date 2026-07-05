@@ -118,6 +118,39 @@ it('calls updateOrderPayment with the toggled status when the payment button is 
   await waitFor(() => expect(mockUpdateOrderPayment).toHaveBeenCalledWith(1, 'Paid'));
 });
 
+it('keeps order A disabled while its mutation is in flight even after order B starts one', async () => {
+  mockGetAdminOrders.mockResolvedValue([pendingOrder, confirmedOrder]);
+
+  let resolveOrderA!: (value: AdminOrderDto) => void;
+  mockUpdateOrderStatus.mockImplementationOnce(
+    () => new Promise<AdminOrderDto>((resolve) => (resolveOrderA = resolve)),
+  );
+  mockUpdateOrderStatus.mockImplementationOnce(() => new Promise<AdminOrderDto>(() => {}));
+
+  renderOrdersPage();
+
+  await screen.findByText('BM-1001');
+
+  // Start a mutation on order A (Pending → Confirm) and leave it hanging.
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+
+  // Start a second mutation on order B (Confirmed → Mark ready) while A is in flight.
+  await userEvent.click(screen.getByRole('button', { name: 'Mark ready' }));
+
+  // Order A must STILL be disabled — relying on the shared mutation's
+  // isPending/variables (which only track the most recent call) would have
+  // wrongly re-enabled it here.
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Mark ready' })).toBeDisabled();
+
+  // Settle order A's request; its card re-enables while B stays in flight.
+  resolveOrderA({ ...pendingOrder, status: 'Confirmed' });
+
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled());
+  expect(screen.getByRole('button', { name: 'Mark ready' })).toBeDisabled();
+});
+
 it('surfaces a page-level error banner on a 409 ApiError and clears it on the next action', async () => {
   mockGetAdminOrders.mockResolvedValue([pendingOrder]);
   mockUpdateOrderStatus.mockRejectedValueOnce(
