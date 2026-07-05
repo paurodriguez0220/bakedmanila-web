@@ -12,6 +12,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       devOptions: { enabled: false },
+      workbox: { globIgnores: ['**/admin-*'] },
       manifest: {
         name: 'BakedManila',
         short_name: 'BakedManila',
