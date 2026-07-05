@@ -70,11 +70,29 @@ All prices are integer centavos end-to-end (`priceCentavos`, `subtotalCentavos`,
 no floating-point currency math anywhere in the client. Formatting to `₱` display strings
 happens only at render time, in `src/lib/money.ts`.
 
+## Admin panel
+
+A JWT-protected admin UI lives in this same app at **`/admin`** — orders board and product
+catalog management for whoever runs the bakery, alongside the public storefront.
+
+- **Sign in:** `/admin/login`. Dev credentials are not stored in this README — read them
+  from the API's `appsettings.Development.json` (`bakedmanila-api/src/BakedManila.Api/appsettings.Development.json`,
+  `Admin:Email` / `Admin:Password`).
+- **Orders board** (`/admin/orders`): list orders, filter by status, advance an order
+  through its status transitions (Pending → Confirmed → Ready → Completed, or Cancelled),
+  and toggle payment status (Unpaid/Paid).
+- **Products** (`/admin/products`): create, edit, and soft-delete menu items; toggle
+  availability; upload and delete product photos.
+- Session is a bearer JWT held in memory via a Zustand store — refreshing the page requires
+  signing in again (no persisted admin session), which is intentional for a shared
+  back-of-house device.
+
+**Lazy-loaded:** the admin layout, login page, orders page, and products page are all
+dynamic `import()`s in `src/router.tsx`, so none of that code — or its dependencies — ships
+in the storefront's main bundle. Storefront customers never download admin JS.
+
 ## Spec & plan
 
 - API contract and domain spec: `bakedmanila-api/docs/superpowers/specs/2026-07-04-bakedmanila-design.md`
 - This storefront's implementation plan: `docs/superpowers/plans/2026-07-05-bakedmanila-web-storefront.md`
 - Task-by-task briefs and reports: `.superpowers/sdd/`
-
-Admin UI is intentionally out of scope for this repo — the API's admin endpoints
-(`bakedmanila-api` README, "Admin API" section) are consumed by a separate internal tool.

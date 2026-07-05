@@ -49,7 +49,7 @@ export function getAdminOrders(filters: {
 
 export function updateOrderStatus(id: number, status: OrderStatus): Promise<AdminOrderDto> {
   return authFetch<AdminOrderDto>(`/api/admin/orders/${id}/status`, {
-    method: 'PUT',
+    method: 'PATCH',
     body: JSON.stringify({ status }),
   });
 }
@@ -59,7 +59,7 @@ export function updateOrderPayment(
   paymentStatus: PaymentStatus,
 ): Promise<AdminOrderDto> {
   return authFetch<AdminOrderDto>(`/api/admin/orders/${id}/payment`, {
-    method: 'PUT',
+    method: 'PATCH',
     body: JSON.stringify({ paymentStatus }),
   });
 }
