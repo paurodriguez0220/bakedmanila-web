@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '../../components/button/button';
 import { CartLine } from '../../components/cart-line/cart-line';
+import { PageState } from '../../components/page-state/page-state';
 import { formatPeso } from '../../lib/money';
 import { selectSubtotalCentavos, useCartStore } from '../../stores/cart';
 
@@ -17,9 +18,8 @@ export function CartPage(): ReactElement {
 
   if (items.length === 0) {
     return (
-      <main className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-        <h1 className="font-display text-3xl text-ink">Cart</h1>
-        <p className="text-taupe">{EMPTY_MESSAGE}</p>
+      <main className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+        <PageState variant="empty" message={EMPTY_MESSAGE} />
         <Button onClick={() => navigate('/')}>Browse the menu</Button>
       </main>
     );
