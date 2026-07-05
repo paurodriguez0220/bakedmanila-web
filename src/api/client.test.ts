@@ -34,3 +34,16 @@ it('throws ApiError with title for non-JSON failures', async () => {
   const error = await apiFetch('/api/products').catch((e: unknown) => e);
   expect((error as ApiError).status).toBe(500);
 });
+
+it('does not set a JSON Content-Type when the body is FormData', async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', fetchMock);
+
+  const formData = new FormData();
+  formData.append('file', new File(['data'], 'photo.png', { type: 'image/png' }));
+  await apiFetch('/api/admin/products/1/images', { method: 'POST', body: formData });
+
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  const headers = (init.headers ?? {}) as Record<string, string>;
+  expect(headers['Content-Type']).toBeUndefined();
+});
