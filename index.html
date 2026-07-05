@@ -5,6 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>BakedManila — cookies & banana bread, made to order</title>
+
+    <!-- PWA manifest (Android and other browsers) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- iOS home screen install (Safari ignores the web manifest for this) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="BakedManila" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Android status bar / theme colour -->
+    <meta name="theme-color" content="#141210" />
   </head>
   <body>
     <div id="root"></div>
