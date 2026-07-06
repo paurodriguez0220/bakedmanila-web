@@ -179,6 +179,7 @@ export function RecipeFormModal({
             <input
               id="recipe-yield"
               type="number"
+              placeholder="e.g. 12"
               className={FIELD_CLASS}
               aria-invalid={errors.yieldPerBatch ? true : undefined}
               aria-describedby={errors.yieldPerBatch ? 'recipe-yield-error' : undefined}
@@ -230,10 +231,13 @@ export function RecipeFormModal({
                     placeholder="Ingredient"
                     className={FIELD_CLASS}
                     aria-invalid={errors.ingredients?.[index]?.name ? true : undefined}
+                    aria-describedby={
+                      errors.ingredients?.[index]?.name ? `ingredient-name-${index}-error` : undefined
+                    }
                     {...register(`ingredients.${index}.name`)}
                   />
                   {errors.ingredients?.[index]?.name ? (
-                    <p role="alert" className={ERROR_CLASS}>
+                    <p id={`ingredient-name-${index}-error`} role="alert" className={ERROR_CLASS}>
                       {errors.ingredients[index]?.name?.message}
                     </p>
                   ) : null}
@@ -249,10 +253,15 @@ export function RecipeFormModal({
                     placeholder="Qty"
                     className={FIELD_CLASS}
                     aria-invalid={errors.ingredients?.[index]?.quantity ? true : undefined}
+                    aria-describedby={
+                      errors.ingredients?.[index]?.quantity
+                        ? `ingredient-quantity-${index}-error`
+                        : undefined
+                    }
                     {...register(`ingredients.${index}.quantity`, { valueAsNumber: true })}
                   />
                   {errors.ingredients?.[index]?.quantity ? (
-                    <p role="alert" className={ERROR_CLASS}>
+                    <p id={`ingredient-quantity-${index}-error`} role="alert" className={ERROR_CLASS}>
                       {errors.ingredients[index]?.quantity?.message}
                     </p>
                   ) : null}
@@ -265,8 +274,17 @@ export function RecipeFormModal({
                     id={`ingredient-unit-${index}`}
                     placeholder="Unit"
                     className={FIELD_CLASS}
+                    aria-invalid={errors.ingredients?.[index]?.unit ? true : undefined}
+                    aria-describedby={
+                      errors.ingredients?.[index]?.unit ? `ingredient-unit-${index}-error` : undefined
+                    }
                     {...register(`ingredients.${index}.unit`)}
                   />
+                  {errors.ingredients?.[index]?.unit ? (
+                    <p id={`ingredient-unit-${index}-error`} role="alert" className={ERROR_CLASS}>
+                      {errors.ingredients[index]?.unit?.message}
+                    </p>
+                  ) : null}
                 </div>
                 <button
                   type="button"
