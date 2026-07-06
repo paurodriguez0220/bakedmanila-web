@@ -3,11 +3,16 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ApiError } from './client';
 import {
   createProduct,
+  createRecipe,
   deleteProduct,
+  deleteRecipe,
   getAdminOrders,
+  getAdminRecipe,
+  getAdminRecipes,
   updateOrderPayment,
   updateOrderStatus,
   updateProduct,
+  updateRecipe,
   uploadProductImage,
 } from './admin';
 import { useAdminAuthStore } from '../stores/admin-auth';
@@ -157,4 +162,74 @@ it('uploads product images as FormData without a manual Content-Type', async () 
   expect(init.body).toBeInstanceOf(FormData);
   const headers = (init.headers ?? {}) as Record<string, string>;
   expect(headers['Content-Type']).toBeUndefined();
+});
+
+const RECIPE_DTO = {
+  id: 7,
+  name: 'Chocolate Chip',
+  yieldPerBatch: 8,
+  ingredients: [],
+  createdAt: '2026-07-06T00:00:00Z',
+  updatedAt: '2026-07-06T00:00:00Z',
+};
+
+it('sends GET to /api/admin/recipes when listing recipes', async () => {
+  const fetchMock = mockFetchOnce(200, []);
+  await getAdminRecipes();
+
+  const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(url.endsWith('/api/admin/recipes')).toBe(true);
+  expect(init.method ?? 'GET').toBe('GET');
+});
+
+it('sends GET to /api/admin/recipes/{id} when fetching one recipe', async () => {
+  const fetchMock = mockFetchOnce(200, RECIPE_DTO);
+  await getAdminRecipe(7);
+
+  const [url] = fetchMock.mock.calls[0] as [string];
+  expect(url.endsWith('/api/admin/recipes/7')).toBe(true);
+});
+
+it('sends POST to /api/admin/recipes with the full body when creating', async () => {
+  const fetchMock = mockFetchOnce(201, RECIPE_DTO);
+  await createRecipe({
+    name: 'Chocolate Chip',
+    yieldPerBatch: 8,
+    notes: '## Steps',
+    productId: 3,
+    ingredients: [{ name: 'Flour', quantity: 250, unit: 'g' }],
+  });
+
+  const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(url.endsWith('/api/admin/recipes')).toBe(true);
+  expect(init.method).toBe('POST');
+  expect(JSON.parse(init.body as string)).toEqual({
+    name: 'Chocolate Chip',
+    yieldPerBatch: 8,
+    notes: '## Steps',
+    productId: 3,
+    ingredients: [{ name: 'Flour', quantity: 250, unit: 'g' }],
+  });
+});
+
+it('sends PUT to /api/admin/recipes/{id} when updating', async () => {
+  const fetchMock = mockFetchOnce(200, RECIPE_DTO);
+  await updateRecipe(7, {
+    name: 'Chocolate Chip',
+    yieldPerBatch: 8,
+    ingredients: [{ name: 'Flour', quantity: 250, unit: 'g' }],
+  });
+
+  const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(url.endsWith('/api/admin/recipes/7')).toBe(true);
+  expect(init.method).toBe('PUT');
+});
+
+it('sends DELETE to /api/admin/recipes/{id} when deleting', async () => {
+  const fetchMock = mockFetchOnce(204, undefined);
+  await deleteRecipe(7);
+
+  const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(url.endsWith('/api/admin/recipes/7')).toBe(true);
+  expect(init.method).toBe('DELETE');
 });
