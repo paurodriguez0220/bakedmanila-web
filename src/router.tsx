@@ -24,6 +24,9 @@ const AdminOrdersPage = lazy(() =>
 const AdminProductsPage = lazy(() =>
   import('./pages/admin/admin-products-page').then((m) => ({ default: m.AdminProductsPage })),
 );
+const AdminRecipesPage = lazy(() =>
+  import('./pages/admin/admin-recipes-page').then((m) => ({ default: m.AdminRecipesPage })),
+);
 
 function withSuspense(element: ReactElement): ReactElement {
   return <Suspense fallback={<PageState variant="loading" />}>{element}</Suspense>;
@@ -57,6 +60,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/admin/orders" replace /> },
       { path: 'orders', element: withSuspense(<AdminOrdersPage />) },
       { path: 'products', element: withSuspense(<AdminProductsPage />) },
+      { path: 'recipes', element: withSuspense(<AdminRecipesPage />) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
