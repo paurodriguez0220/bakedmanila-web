@@ -56,6 +56,9 @@ export function AdminLayout(): ReactElement {
             <NavLink to="/admin/products" className={navLinkClassName}>
               Products
             </NavLink>
+            <NavLink to="/admin/recipes" className={navLinkClassName}>
+              Recipes
+            </NavLink>
           </nav>
           <button
             type="button"

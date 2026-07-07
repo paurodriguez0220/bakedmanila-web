@@ -4,9 +4,12 @@ import type {
   AdminOrderDto,
   AdminProductDto,
   AdminProductImage,
+  AdminRecipeDto,
+  AdminRecipeListItem,
   OrderStatus,
   PaymentStatus,
   SaveProductRequest,
+  SaveRecipeRequest,
 } from './admin-types';
 
 async function authFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -102,4 +105,30 @@ export function deleteProductImage(productId: number, imageId: number): Promise<
   return authFetch<void>(`/api/admin/products/${productId}/images/${imageId}`, {
     method: 'DELETE',
   });
+}
+
+export function getAdminRecipes(): Promise<AdminRecipeListItem[]> {
+  return authFetch<AdminRecipeListItem[]>('/api/admin/recipes');
+}
+
+export function getAdminRecipe(id: number): Promise<AdminRecipeDto> {
+  return authFetch<AdminRecipeDto>(`/api/admin/recipes/${id}`);
+}
+
+export function createRecipe(request: SaveRecipeRequest): Promise<AdminRecipeDto> {
+  return authFetch<AdminRecipeDto>('/api/admin/recipes', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export function updateRecipe(id: number, request: SaveRecipeRequest): Promise<AdminRecipeDto> {
+  return authFetch<AdminRecipeDto>(`/api/admin/recipes/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  });
+}
+
+export function deleteRecipe(id: number): Promise<void> {
+  return authFetch<void>(`/api/admin/recipes/${id}`, { method: 'DELETE' });
 }

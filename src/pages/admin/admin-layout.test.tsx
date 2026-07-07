@@ -18,6 +18,7 @@ function renderAdminLayout(initialEntry = '/admin/orders') {
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="orders" element={<div>Orders content</div>} />
           <Route path="products" element={<div>Products content</div>} />
+          <Route path="recipes" element={<div>Recipes content</div>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -41,6 +42,7 @@ it('renders the top bar and the matched outlet when authenticated', () => {
   expect(screen.getByText('BakedManila — Admin')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Orders' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Products' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Recipes' })).toBeInTheDocument();
   expect(screen.getByText('Orders content')).toBeInTheDocument();
 });
 
